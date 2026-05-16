@@ -180,3 +180,11 @@ MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/clothing_invento
 | PDF Export | PDFKit |
 | Excel Export | ExcelJS |
 | Styling | Custom CSS (no frameworks) |
+<img width="959" height="470" alt="Screenshot 2026-05-16 124931" src="https://github.com/user-attachments/assets/e397505a-d9d5-4ab9-9233-70a2e6fefc9f" />
+<img width="958" height="470" alt="Screenshot 2026-05-16 124909" src="https://github.com/user-attachments/assets/79aa88ab-311c-45e9-acc4-bbd0ab2614e4" />
+<img width="956" height="473" alt="Screenshot 2026-05-16 124849" src="https://github.com/user-attachments/assets/217b7ddc-efd9-434c-b8a7-92eab5588499" />
+<img width="959" height="476" alt="Screenshot 2026-05-16 124833" src="https://github.com/user-attachments/assets/c265dce7-5b45-48f3-9a26-80b3d74fd8a3" />
+<img width="956" height="472" alt="Screenshot 2026-05-16 124820" src="https://github.com/user-attachments/assets/b1d572e4-01bc-4355-9071-6639b5a0b206" />
+<img width="959" height="472" alt="Screenshot 2026-05-16 124807" src="https://github.com/user-attachments/assets/aa6c9c85-c0dc-410c-83e4-eccf7042bccb" />
+
+Made By SG LEGEND 79(Abdullah)❤️

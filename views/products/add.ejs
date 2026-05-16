@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Add Product</h1>
+    <p class="page-subtitle">Add a new item to your inventory</p>
+  </div>
+  <a href="/products" class="btn btn-outline btn-sm">← Back to Products</a>
+</div>
+
+<div class="form-card">
+  <form method="POST" action="/products">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Product Name *</label>
+        <input type="text" name="name" class="form-control" placeholder="e.g. Floral Maxi Dress" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category *</label>
+        <select name="category" class="form-control" required>
+          <option value="">— Select category —</option>
+          <% categories.forEach(cat => { %>
+            <option value="<%= cat %>"><%= cat.charAt(0).toUpperCase() + cat.slice(1) %></option>
+          <% }) %>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Cost Price (Rs.) *</label>
+        <input type="number" name="costPrice" class="form-control" placeholder="0" min="0" step="0.01" required>
+        <p class="form-hint">What you paid for each unit</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Selling Price (Rs.) *</label>
+        <input type="number" name="sellingPrice" class="form-control" placeholder="0" min="0" step="0.01" required>
+        <p class="form-hint">What you charge customers</p>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input type="text" name="description" class="form-control" placeholder="Optional description or notes">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Low Stock Alert Threshold</label>
+        <input type="number" name="lowStockThreshold" class="form-control" value="5" min="0">
+        <p class="form-hint">Warn when stock falls at or below this number</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="form-group">
+      <label class="form-label">Colors & Stock Quantities *</label>
+      <p class="form-hint mb-2">Add each color variant and how many units you have in stock</p>
+      <div id="colorContainer"></div>
+      <button type="button" id="addColorBtn" class="btn btn-outline btn-sm mt-2">+ Add Color</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="flex gap-2">
+      <button type="submit" class="btn btn-accent">Save Product</button>
+      <a href="/products" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

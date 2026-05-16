@@ -1,0 +1,110 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><%= product.name %></h1>
+    <p class="page-subtitle">
+      <span class="badge badge-neutral"><%= product.category %></span>
+      <% if (product.isOutOfStock) { %><span class="badge badge-danger">Out of Stock</span>
+      <% } else if (product.isLowStock) { %><span class="badge badge-warning">Low Stock</span>
+      <% } else { %><span class="badge badge-success">In Stock</span><% } %>
+    </p>
+  </div>
+  <div class="flex gap-2">
+    <a href="/products/<%= product._id %>/edit" class="btn btn-outline btn-sm">Edit</a>
+    <a href="/products" class="btn btn-outline btn-sm">← Products</a>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:28px;">
+  <!-- Pricing Info -->
+  <div class="table-card">
+    <div class="table-header"><div class="table-title">Pricing</div></div>
+    <div style="padding:24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
+      <div>
+        <div class="stat-label">Cost Price</div>
+        <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;">Rs. <%= product.costPrice.toLocaleString() %></div>
+      </div>
+      <div>
+        <div class="stat-label">Selling Price</div>
+        <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;">Rs. <%= product.sellingPrice.toLocaleString() %></div>
+      </div>
+      <div>
+        <div class="stat-label">Profit / Item</div>
+        <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--success);">Rs. <%= product.profitPerItem.toLocaleString() %></div>
+      </div>
+    </div>
+    <% if (product.description) { %>
+    <div style="padding:0 24px 20px;color:var(--ink-muted);font-size:13px;"><%= product.description %></div>
+    <% } %>
+  </div>
+
+  <!-- Stock by Color -->
+  <div class="table-card">
+    <div class="table-header"><div class="table-title">Stock by Color</div><div class="table-subtitle">Total: <%= product.totalQuantity %> units</div></div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Color</th><th>Quantity</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <% product.colorStock.forEach(cs => { %>
+        <tr>
+          <td>
+            <span class="color-dot" style="background:<%= cs.color %>"></span>
+            <%= cs.color.charAt(0).toUpperCase() + cs.color.slice(1) %>
+          </td>
+          <td class="bold"><%= cs.quantity %></td>
+          <td>
+            <% if (cs.quantity === 0) { %>
+              <span class="badge badge-danger">Out</span>
+            <% } else if (cs.quantity <= product.lowStockThreshold) { %>
+              <span class="badge badge-warning">Low</span>
+            <% } else { %>
+              <span class="badge badge-success">OK</span>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+        <% if (!product.colorStock.length) { %>
+        <tr><td colspan="3" class="text-muted text-sm" style="text-align:center;padding:20px;">No color stock added</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Sales History -->
+<div class="table-card">
+  <div class="table-header">
+    <div>
+      <div class="table-title">Sales History</div>
+      <div class="table-subtitle">Last 20 sales for this product</div>
+    </div>
+    <a href="/sales/new" class="btn btn-accent btn-sm">+ Record Sale</a>
+  </div>
+  <% if (sales.length > 0) { %>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Date</th><th>Color</th><th>Qty</th><th>Revenue</th><th>Profit</th><th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% sales.forEach(s => { %>
+      <tr>
+        <td class="text-muted text-sm"><%= new Date(s.saleDate).toLocaleDateString('en-PK') %></td>
+        <td><span class="color-dot" style="background:<%= s.color %>"></span><%= s.color %></td>
+        <td><%= s.quantitySold %></td>
+        <td>Rs. <%= s.totalRevenue.toLocaleString() %></td>
+        <td class="profit-positive">Rs. <%= s.profit.toLocaleString() %></td>
+        <td class="text-muted text-sm"><%= s.notes || '—' %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } else { %>
+  <div class="empty-state"><div class="empty-state-icon">📊</div><div class="empty-state-title">No sales yet for this product</div></div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

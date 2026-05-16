@@ -1,0 +1,77 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Edit Product</h1>
+    <p class="page-subtitle"><%= product.name %></p>
+  </div>
+  <a href="/products" class="btn btn-outline btn-sm">← Back to Products</a>
+</div>
+
+<div class="form-card">
+  <form method="POST" action="/products/<%= product._id %>?_method=PUT">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Product Name *</label>
+        <input type="text" name="name" class="form-control" value="<%= product.name %>" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category *</label>
+        <select name="category" class="form-control" required>
+          <% categories.forEach(cat => { %>
+            <option value="<%= cat %>" <%= product.category === cat ? 'selected' : '' %>><%= cat.charAt(0).toUpperCase() + cat.slice(1) %></option>
+          <% }) %>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Cost Price (Rs.) *</label>
+        <input type="number" name="costPrice" class="form-control" value="<%= product.costPrice %>" min="0" step="0.01" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Selling Price (Rs.) *</label>
+        <input type="number" name="sellingPrice" class="form-control" value="<%= product.sellingPrice %>" min="0" step="0.01" required>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input type="text" name="description" class="form-control" value="<%= product.description || '' %>">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Low Stock Threshold</label>
+        <input type="number" name="lowStockThreshold" class="form-control" value="<%= product.lowStockThreshold || 5 %>" min="0">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="form-group">
+      <label class="form-label">Colors & Stock Quantities</label>
+      <p class="form-hint mb-2">Edit existing colors or add new ones. Setting quantity to 0 removes available stock.</p>
+      <div id="colorContainer">
+        <% product.colorStock.forEach(cs => { %>
+        <div class="color-row">
+          <input type="text" name="colors[]" class="form-control" value="<%= cs.color %>" required>
+          <input type="number" name="quantities[]" class="form-control qty-input" value="<%= cs.quantity %>" min="0">
+          <button type="button" class="remove-color-btn" onclick="this.parentElement.remove()">×</button>
+        </div>
+        <% }) %>
+      </div>
+      <button type="button" id="addColorBtn" class="btn btn-outline btn-sm mt-2">+ Add Color</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="flex gap-2">
+      <button type="submit" class="btn btn-accent">Update Product</button>
+      <a href="/products" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

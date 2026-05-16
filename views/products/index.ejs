@@ -1,0 +1,103 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Products</h1>
+    <p class="page-subtitle"><%= products.length %> product(s) found</p>
+  </div>
+  <a href="/products/add" class="btn btn-accent">+ Add Product</a>
+</div>
+
+<!-- Filter Bar -->
+<form method="GET" action="/products" class="filter-bar">
+  <input type="text" name="search" class="filter-input" placeholder="🔍 Search products..." value="<%= filters.search || '' %>">
+  <select name="category" class="filter-input">
+    <option value="">All Categories</option>
+    <% categories.forEach(cat => { %>
+      <option value="<%= cat %>" <%= filters.category === cat ? 'selected' : '' %>><%= cat.charAt(0).toUpperCase() + cat.slice(1) %></option>
+    <% }) %>
+  </select>
+  <input type="text" name="color" class="filter-input" placeholder="Filter by color" value="<%= filters.color || '' %>" style="max-width:160px">
+  <select name="sort" class="filter-input" style="max-width:160px">
+    <option value="">Sort By</option>
+    <option value="price_asc" <%= filters.sort==='price_asc'?'selected':'' %>>Price: Low → High</option>
+    <option value="price_desc" <%= filters.sort==='price_desc'?'selected':'' %>>Price: High → Low</option>
+    <option value="stock_asc" <%= filters.sort==='stock_asc'?'selected':'' %>>Stock: Low → High</option>
+  </select>
+  <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+  <a href="/products" class="btn btn-outline btn-sm">Clear</a>
+</form>
+
+<% if (products.length === 0) { %>
+<div class="empty-state">
+  <div class="empty-state-icon">📦</div>
+  <div class="empty-state-title">No products found</div>
+  <div class="empty-state-text">Try adjusting your filters or add a new product.</div>
+  <a href="/products/add" class="btn btn-accent mt-3">Add First Product</a>
+</div>
+<% } else { %>
+<div class="products-grid">
+  <% products.forEach(product => { %>
+  <div class="product-card <%= product.isOutOfStock ? 'out-of-stock' : product.isLowStock ? 'low-stock' : '' %>">
+    <div class="product-card-accent"></div>
+    <div class="product-card-body">
+      <div class="flex-between mb-2">
+        <div>
+          <div class="product-card-title"><%= product.name %></div>
+          <div class="product-card-category"><%= product.category %></div>
+        </div>
+        <% if (product.isOutOfStock) { %>
+          <span class="badge badge-danger">Out of Stock</span>
+        <% } else if (product.isLowStock) { %>
+          <span class="badge badge-warning">Low Stock</span>
+        <% } else { %>
+          <span class="badge badge-success">In Stock</span>
+        <% } %>
+      </div>
+
+      <div class="product-card-prices">
+        <div class="price-item">
+          <span class="price-label">Cost</span>
+          <span class="price-value">Rs. <%= product.costPrice.toLocaleString() %></span>
+        </div>
+        <div class="price-item">
+          <span class="price-label">Price</span>
+          <span class="price-value">Rs. <%= product.sellingPrice.toLocaleString() %></span>
+        </div>
+        <div class="price-item">
+          <span class="price-label">Profit</span>
+          <span class="price-value profit">Rs. <%= product.profitPerItem.toLocaleString() %></span>
+        </div>
+      </div>
+
+      <div class="product-colors">
+        <% product.colorStock.forEach(cs => { %>
+        <span class="color-chip">
+          <span class="color-dot" style="background:<%= cs.color %>"></span>
+          <%= cs.color %> <strong>(<%= cs.quantity %>)</strong>
+        </span>
+        <% }) %>
+        <% if (product.colorStock.length === 0) { %>
+          <span class="text-muted text-sm">No colors added</span>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="product-card-footer">
+      <div class="stock-count">
+        Stock: <strong><%= product.totalQuantity %></strong> units
+      </div>
+      <div class="flex gap-2">
+        <a href="/products/<%= product._id %>" class="btn btn-outline btn-xs">View</a>
+        <a href="/products/<%= product._id %>/edit" class="btn btn-outline btn-xs">Edit</a>
+        <form method="POST" action="/products/<%= product._id %>?_method=DELETE" style="display:inline">
+          <button type="submit" class="btn btn-danger btn-xs confirm-delete">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <% }) %>
+</div>
+<% } %>
+
+<%- include('../partials/footer') %>

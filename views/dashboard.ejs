@@ -1,0 +1,147 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle"><%= new Date().toLocaleDateString('en-PK', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %></p>
+  </div>
+  <div class="flex gap-2">
+    <a href="/products/add" class="btn btn-outline btn-sm">+ Add Product</a>
+    <a href="/sales/new" class="btn btn-accent btn-sm">+ Record Sale</a>
+  </div>
+</div>
+
+<% if (lowStockProducts && lowStockProducts.length > 0) { %>
+<div class="low-stock-banner">
+  ⚠️ <span><strong><%= lowStockProducts.length %> product(s)</strong> are running low on stock:
+  <%= lowStockProducts.map(p => p.name).join(', ') %></span>
+</div>
+<% } %>
+
+<% if (outOfStockProducts && outOfStockProducts.length > 0) { %>
+<div class="low-stock-banner" style="background:#fdeaea;border-color:#f5a0a0;color:#7a1818;">
+  🚫 <span><strong><%= outOfStockProducts.length %> product(s)</strong> are out of stock:
+  <%= outOfStockProducts.map(p => p.name).join(', ') %></span>
+</div>
+<% } %>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Products</div>
+    <div class="stat-value"><%= totalProducts || 0 %></div>
+    <div class="stat-note">Active products</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Stock Remaining</div>
+    <div class="stat-value"><%= totalStock || 0 %></div>
+    <div class="stat-note">Units in inventory</div>
+  </div>
+  <div class="stat-card success">
+    <div class="stat-label">Today's Revenue</div>
+    <div class="stat-value">Rs. <%= (todayRevenue || 0).toLocaleString() %></div>
+    <div class="stat-note"><%= todayItemsSold || 0 %> items sold today</div>
+  </div>
+  <div class="stat-card success">
+    <div class="stat-label">Today's Profit</div>
+    <div class="stat-value">Rs. <%= (todayProfit || 0).toLocaleString() %></div>
+    <div class="stat-note">Net earnings today</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Revenue</div>
+    <div class="stat-value">Rs. <%= (totalRevenue || 0).toLocaleString() %></div>
+    <div class="stat-note">All-time revenue</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Profit</div>
+    <div class="stat-value">Rs. <%= (totalProfit || 0).toLocaleString() %></div>
+    <div class="stat-note"><%= totalItemsSold || 0 %> items sold total</div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="dashboard-grid">
+  <div class="chart-card">
+    <div class="chart-title">7-Day Profit Trend</div>
+    <% const chartArr = JSON.parse(chartData || '[]'); %>
+    <% const maxProfit = Math.max(...chartArr.map(d => d.profit), 1); %>
+    <div class="profit-bars">
+      <% chartArr.forEach(day => { %>
+        <div class="profit-bar-wrap">
+          <div class="bar-value">Rs.<%- day.profit > 999 ? Math.round(day.profit/1000)+'k' : day.profit %></div>
+          <div class="profit-bar" data-value="<%= day.profit %>" style="height:0%"></div>
+          <div class="bar-label"><%= day.label.split(',')[0] %></div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Stock by Category</div>
+    <% const catMap = JSON.parse(categoryMap || '{}'); %>
+    <% const maxCat = Math.max(...Object.values(catMap), 1); %>
+    <div class="category-list">
+      <% Object.entries(catMap).sort((a,b)=>b[1]-a[1]).forEach(([cat, count]) => { %>
+      <div class="category-row">
+        <span class="category-name"><%= cat %></span>
+        <div class="category-bar-bg">
+          <div class="category-bar-fill" data-width="<%= Math.round((count/maxCat)*100) %>%"></div>
+        </div>
+        <span class="category-count"><%= count %></span>
+      </div>
+      <% }) %>
+      <% if (!Object.keys(catMap).length) { %>
+        <p class="text-muted text-sm">No products yet</p>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Sales -->
+<div class="table-card">
+  <div class="table-header">
+    <div>
+      <div class="table-title">Recent Sales</div>
+      <div class="table-subtitle">Last 10 transactions</div>
+    </div>
+    <a href="/sales" class="btn btn-outline btn-sm">View All</a>
+  </div>
+  <% if (recentSales && recentSales.length > 0) { %>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Product</th>
+        <th>Color</th>
+        <th>Qty</th>
+        <th>Revenue</th>
+        <th>Profit</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% recentSales.forEach(sale => { %>
+      <tr>
+        <td class="text-muted text-sm"><%= new Date(sale.saleDate).toLocaleDateString('en-PK') %></td>
+        <td class="bold"><%= sale.productName %> <span class="badge badge-neutral"><%= sale.productCategory %></span></td>
+        <td>
+          <span class="color-dot" style="background:<%= sale.color %>"></span>
+          <%= sale.color %>
+        </td>
+        <td><%= sale.quantitySold %></td>
+        <td>Rs. <%= sale.totalRevenue.toLocaleString() %></td>
+        <td class="profit-positive">Rs. <%= sale.profit.toLocaleString() %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } else { %>
+  <div class="empty-state">
+    <div class="empty-state-icon">📊</div>
+    <div class="empty-state-title">No sales yet</div>
+    <div class="empty-state-text">Record your first sale to see it here</div>
+    <a href="/sales/new" class="btn btn-accent mt-3">Record First Sale</a>
+  </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

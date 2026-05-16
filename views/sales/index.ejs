@@ -1,0 +1,100 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Sales</h1>
+    <p class="page-subtitle"><%= sales.length %> transaction(s)</p>
+  </div>
+  <a href="/sales/new" class="btn btn-accent">+ Record Sale</a>
+</div>
+
+<!-- Summary Cards -->
+<div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:28px;">
+  <div class="stat-card success">
+    <div class="stat-label">Total Revenue</div>
+    <div class="stat-value">Rs. <%= (totalRevenue||0).toLocaleString() %></div>
+  </div>
+  <div class="stat-card success">
+    <div class="stat-label">Total Profit</div>
+    <div class="stat-value">Rs. <%= (totalProfit||0).toLocaleString() %></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Items Sold</div>
+    <div class="stat-value"><%= totalItems||0 %></div>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<form method="GET" action="/sales" class="filter-bar">
+  <input type="date" name="startDate" class="filter-input" value="<%= filters.startDate || '' %>" title="From date">
+  <input type="date" name="endDate" class="filter-input" value="<%= filters.endDate || '' %>" title="To date">
+  <select name="category" class="filter-input">
+    <option value="">All Categories</option>
+    <% categories.forEach(cat => { %>
+      <option value="<%= cat %>" <%= filters.category === cat ? 'selected' : '' %>><%= cat.charAt(0).toUpperCase() + cat.slice(1) %></option>
+    <% }) %>
+  </select>
+  <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+  <a href="/sales" class="btn btn-outline btn-sm">Clear</a>
+</form>
+
+<div class="table-card">
+  <div class="table-header">
+    <div class="table-title">Transaction History</div>
+  </div>
+
+  <% if (sales.length === 0) { %>
+  <div class="empty-state">
+    <div class="empty-state-icon">🛍️</div>
+    <div class="empty-state-title">No sales found</div>
+    <div class="empty-state-text">Record a sale to see it here.</div>
+    <a href="/sales/new" class="btn btn-accent mt-3">Record First Sale</a>
+  </div>
+  <% } else { %>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Product</th>
+        <th>Color</th>
+        <th>Qty</th>
+        <th>Unit Price</th>
+        <th>Revenue</th>
+        <th>Profit</th>
+        <th>Notes</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% sales.forEach(sale => { %>
+      <tr>
+        <td class="text-sm text-muted">
+          <%= new Date(sale.saleDate).toLocaleDateString('en-PK') %><br>
+          <span style="font-size:10px;"><%= new Date(sale.saleDate).toLocaleTimeString('en-PK', {hour:'2-digit',minute:'2-digit'}) %></span>
+        </td>
+        <td>
+          <div class="bold"><%= sale.productName %></div>
+          <span class="badge badge-neutral"><%= sale.productCategory %></span>
+        </td>
+        <td>
+          <span class="color-dot" style="background:<%= sale.color %>"></span>
+          <%= sale.color %>
+        </td>
+        <td class="bold"><%= sale.quantitySold %></td>
+        <td>Rs. <%= sale.sellingPrice.toLocaleString() %></td>
+        <td class="bold">Rs. <%= sale.totalRevenue.toLocaleString() %></td>
+        <td class="profit-positive">Rs. <%= sale.profit.toLocaleString() %></td>
+        <td class="text-muted text-sm"><%= sale.notes || '—' %></td>
+        <td>
+          <form method="POST" action="/sales/<%= sale._id %>?_method=DELETE">
+            <button type="submit" class="btn btn-danger btn-xs confirm-delete" title="Delete & restore stock">Undo</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

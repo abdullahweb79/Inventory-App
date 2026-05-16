@@ -1,0 +1,78 @@
+<%- include('../partials/header') %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Record Sale</h1>
+    <p class="page-subtitle">Log a new transaction and update stock automatically</p>
+  </div>
+  <a href="/sales" class="btn btn-outline btn-sm">← Back to Sales</a>
+</div>
+
+<div class="form-card">
+  <% if (products.length === 0) { %>
+  <div class="empty-state">
+    <div class="empty-state-icon">📦</div>
+    <div class="empty-state-title">No products in stock</div>
+    <div class="empty-state-text">Add products with stock before recording a sale.</div>
+    <a href="/products/add" class="btn btn-accent mt-3">Add Product</a>
+  </div>
+  <% } else { %>
+  <form method="POST" action="/sales">
+
+    <div class="form-group">
+      <label class="form-label">Product *</label>
+      <select name="productId" id="productSelect" class="form-control" required>
+        <option value="">— Select a product —</option>
+        <% products.forEach(p => { %>
+          <option value="<%= p._id %>">
+            <%= p.name %> (<%= p.category %>) — Stock: <%= p.totalQuantity %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div id="priceInfo" class="hidden" style="background:var(--cream);border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;font-size:13px;">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Color *</label>
+        <select name="color" id="colorSelect" class="form-control" required disabled>
+          <option value="">— Select product first —</option>
+        </select>
+        <p class="form-hint">Only colors with stock are shown</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantity *</label>
+        <input type="number" name="quantitySold" id="quantityInput" class="form-control" placeholder="1" min="1" required>
+        <p class="form-hint" id="profitPreview"></p>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Sale Date</label>
+        <input type="datetime-local" name="saleDate" class="form-control" value="<%= new Date().toISOString().slice(0,16) %>">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes (optional)</label>
+        <input type="text" name="notes" class="form-control" placeholder="e.g. online order, walk-in customer">
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="flex gap-2">
+      <button type="submit" class="btn btn-accent">💰 Record Sale</button>
+      <a href="/sales" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+  <% } %>
+</div>
+
+<style>
+  .hidden { display: none; }
+  .price-grid { display: flex; gap: 24px; flex-wrap: wrap; }
+</style>
+
+<%- include('../partials/footer') %>

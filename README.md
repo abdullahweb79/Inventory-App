@@ -188,3 +188,10 @@ MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/clothing_invento
 <img width="959" height="472" alt="Screenshot 2026-05-16 124807" src="https://github.com/user-attachments/assets/aa6c9c85-c0dc-410c-83e4-eccf7042bccb" />
 
 Made By SG LEGEND 79(Abdullah)❤️
+
+
+## Live demo
+
+> **Live demo:** [Add the deployed URL here after deployment has completed and the site has been tested.]
+
+This placeholder is intentional. Do not publish an unverified URL. For server-backed applications, deploy the backend and database before adding a public demo link.
